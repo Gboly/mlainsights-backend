@@ -1,49 +1,38 @@
-import { Resend } from "resend";
-import mailTransporter from "../utils/mailer.js";
+import { transporter } from "../utils/mailer.js";
 import dotenv from "dotenv";
 dotenv.config();
 
-//const resend = new Resend(process.env.RESEND_API_KEY);
-
 export const sendContactMessage = async (req, res) => {
   const { name, email, message } = req.body;
-  console.log(name);
-  
+
   if (!name || !email || !message) {
     return res.status(400).json({ error: "All fields are required" });
   }
 
-  try {
+  // basic email format check
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ error: "Invalid email address" });
+  }
 
-    await mailTransporter.sendMail({
-      from: '"Amittcsl Dev" <dev@amittcsl.com>',
-      to: "dev@amittcsl.com",
-      subject: `New Contact Message from ${name}`,
+  try {
+    await transporter.sendMail({
+      from: `"Website Contact Form" <${process.env.ZOHO_EMAIL}>`, // must be your own Zoho address
+      to: process.env.ZOHO_EMAIL, // where you want to receive it
+      replyTo: email, // so you can hit "reply" and respond to the sender directly
+      subject: `New contact form message from ${name}`,
+      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
       html: `
-        <h2>New Contact Message</h2>
         <p><strong>Name:</strong> ${name}</p>
         <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Message:</strong><br>${message}</p>
+        <p><strong>Message:</strong></p>
+        <p>${message.replace(/\n/g, "<br>")}</p>
       `,
     });
 
-    // await resend.emails.send({
-    //   from: "Acme <onboarding@resend.dev>",
-    //   to: "dev@amittcsl.com",
-    //   subject: "New Contact Message",
-    //   html: `
-    //      <h2>New Contact Message</h2>
-    //      <p><strong>Name:</strong> ${name}</p>
-    //      <p><strong>Email:</strong> ${email}</p>
-    //      <p><strong>Message:</strong><br>${message}</p>
-    //    `,
-    // });
-
-    console.log("sent.");
-    
-    res.json({ success: true, message: "Message sent successfully" });
-  } catch (error) {
-    console.log("Email Error:", error);
-    res.status(500).json({ error: "Failed to send message" });
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    console.error("Error sending contact email:", err);
+    return res.status(500).json({ success: false, error: "Failed to send message" });
   }
 };
