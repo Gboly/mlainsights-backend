@@ -27,7 +27,7 @@ export const sendBookingInfo = async (req, res) => {
   try {
     await transporter.sendMail({
       from: `"Book Monsurat" <${process.env.ZOHO_EMAIL}>`,
-      to: process.env.ZOHO_EMAIL,
+      to: [process.env.ZOHO_DELIVERY, process.env.ZOHO_EMAIL], // send to both the main email and the delivery email
       replyTo: email,
       subject: `New booking request: ${serviceLabel} — ${name}`,
       text: `

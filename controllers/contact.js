@@ -17,9 +17,9 @@ export const sendContactMessage = async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: `"Website Contact Form" <${process.env.ZOHO_EMAIL}>`, // must be your own Zoho address
-      to: process.env.ZOHO_EMAIL, // where you want to receive it
-      replyTo: email, // so you can hit "reply" and respond to the sender directly
+      from: `"Website Contact Form" <${process.env.ZOHO_EMAIL}>`,
+      to: [process.env.ZOHO_DELIVERY, process.env.ZOHO_EMAIL],
+      replyTo: email,
       subject: `New contact form message from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
       html: `
